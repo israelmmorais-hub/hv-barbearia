@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HV BARBEARIA — Agendamento Online</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Slab:wght@700;800;900&display=swap');
+
+    :root {
+      --bg-charcoal: #090a0c;
+      --bg-panel: rgba(24, 27, 32, 0.78);
+      --bg-panel-solid: #14171c;
+      --frosted-border: rgba(214, 220, 228, 0.16);
+      --frost-light: #e5e9ef;
+      --frost-silver: #a7b0bc;
+      --frost-muted: #707985;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-charcoal);
+      color: var(--frost-light);
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(226, 232, 240, 0.08) 0%, transparent 42%),
+        radial-gradient(circle at 82% 22%, rgba(148, 163, 184, 0.07) 0%, transparent 45%),
+        linear-gradient(180deg, #0b0d10 0%, #07080a 100%);
+    }
+
+    .font-display {
+      font-family: 'Cinzel', serif;
+    }
+
+    .font-hv {
+      font-family: 'Slab', Georgia, serif;
+    }
+
+    .frosted-card {
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--frosted-border);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .frosted-input {
+      background: rgba(11, 13, 16, 0.85);
+      border: 1px solid rgba(214, 220, 228, 0.18);
+      color: #f1f5f9;
+      transition: all 0.2s ease;
+    }
+
+    .frosted-input:focus {
+      outline: none;
+      border-color: rgba(226, 232, 240, 0.55);
+      box-shadow: 0 0 0 3px rgba(226, 232, 240, 0.1);
+    }
+
+    .frost-btn-primary {
+      background: linear-gradient(135deg, #f1f5f9 0%, #cbd5e1 100%);
+      color: #090a0c;
+      font-weight: 800;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      box-shadow: 0 8px 24px rgba(226, 232, 240, 0.14);
+      transition: all 0.2s ease;
+    }
+
+    .frost-btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 100%);
+      box-shadow: 0 12px 28px rgba(226, 232, 240, 0.22);
+    }
+
+    .frost-btn-primary:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .tab-btn {
+      position: relative;
+      color: #94a3b8;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: #f1f5f9;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .tab-btn.active {
+      color: #090a0c;
+      background: linear-gradient(135deg, #f8fafc 0%, #cbd5e1 100%);
+      border-color: rgba(255, 255, 255, 0.5);
+      font-weight: 800;
+    }
+
+    .service-card.selected,
+    .barber-card.selected,
+    .date-pill.selected,
+    .time-slot.selected {
+      background: rgba(226, 232, 240, 0.16);
+      border-color: #f1f5f9;
+      box-shadow: 0 0 0 1px rgba(241, 245, 249, 0.45), 0 10px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .watermark-emblem {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.032;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+    }
+
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="relative selection:bg-slate-200 selection:text-slate-950">
+
+  <!-- Marca d'água vetorial inspirada na vitrine da HV Barbearia -->
+  <div class="watermark-emblem" aria-hidden="true">
+    <svg viewBox="0 0 360 360" class="w-[540px] h-[540px] text-slate-100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Arco superior e inferior -->
+      <path d="M58 140 A132 132 0 0 1 302 140" stroke="currentColor" stroke-width="10" stroke-linecap="round"/>
+      <path d="M58 220 A132 132 0 0 0 302 220" stroke="currentColor" stroke-width="10" stroke-linecap="round"/>
+      <!-- Topete masculino -->
+      <path d="M126 112 C122 76, 158 52, 196 58 C226 62, 245 84, 240 112 C215 96, 182 94, 154 114 C144 106, 134 108, 126 112 Z" fill="currentColor"/>
+      <path d="M148 82 C170 72, 202 74, 224 88" stroke="#090a0c" stroke-width="5" stroke-linecap="round"/>
+      <!-- Barba e bigode -->
+      <path d="M124 224 C132 264, 156 286, 180 288 C204 286, 228 264, 236 224 C216 232, 198 232, 180 225 C162 232, 144 232, 124 224 Z" fill="currentColor"/>
+      <path d="M142 222 C156 210, 170 212, 180 220 C190 212, 204 210, 218 222 C202 225, 190 224, 180 221 C170 224, 158 225, 142 222 Z" fill="currentColor"/>
+      <!-- Navalhas cruzadas em X -->
+      <g stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="88" y1="88" x2="272" y2="272"/>
+        <line x1="272" y1="88" x2="88" y2="272"/>
+      </g>
+      <!-- Lâminas dentadas superiores -->
+      <path d="M84 92 L126 134 L138 122 L96 80 Z" fill="currentColor"/>
+      <path d="M276 92 L234 134 L222 122 L264 80 Z" fill="currentColor"/>
+      <!-- Cabos inferiores -->
+      <path d="M236 236 L274 274" stroke="currentColor" stroke-width="13" stroke-linecap="round"/>
+      <path d="M124 236 L86 274" stroke="currentColor" stroke-width="13" stroke-linecap="round"/>
+      <!-- Faixa central com arabescos e monograma HV -->
+      <rect x="78" y="142" width="204" height="76" rx="10" fill="#090a0c" stroke="currentColor" stroke-width="8"/>
+      <path d="M58 180 H78 M282 180 H302" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>
+      <path d="M54 166 C42 166, 38 178, 48 184 C40 190, 44 198, 56 196" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M306 166 C318 166, 322 178, 312 184 C320 190, 316 198, 304 196" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <text x="180" y="198" text-anchor="middle" fill="currentColor" font-family="Slab, Georgia, serif" font-weight="900" font-size="56" letter-spacing="4">HV</text>
+    </svg>
+  </div>
+
+  <!-- Banner de Modo Cliente Exclusivo -->
+  <div id="clientModeBanner" class="hidden bg-slate-100 text-slate-950 text-xs sm:text-sm py-2 px-4 text-center font-bold tracking-wide relative z-30 border-b border-slate-300">
+    <i class="fa-solid fa-scissors mr-1.5"></i>
+    AGENDAMENTO ONLINE EXCLUSIVO — <span id="clientBannerShopName">HV BARBEARIA</span>
+  </div>
+
+  <!-- Cabeçalho -->
+  <header class="sticky top-0 z-20 frosted-card border-x-0 border-t-0">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <!-- Emblema SVG Oficial HV Barbearia -->
+        <div class="w-12 h-12 rounded-xl bg-slate-950/90 border border-slate-300/30 flex items-center justify-center shrink-0 shadow-inner">
+          <svg viewBox="0 0 360 360" class="w-10 h-10 text-slate-100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M58 140 A132 132 0 0 1 302 140" stroke="currentColor" stroke-width="12" stroke-linecap="round"/>
+            <path d="M58 220 A132 132 0 0 0 302 220" stroke="currentColor" stroke-width="12" stroke-linecap="round"/>
+            <path d="M126 112 C122 76, 158 52, 196 58 C226 62, 245 84, 240 112 C215 96, 182 94, 154 114 C144 106, 134 108, 126 112 Z" fill="currentColor"/>
+            <path d="M124 224 C132 264, 156 286, 180 288 C204 286, 228 264, 236 224 C216 232, 198 232, 180 225 C162 232, 144 232, 124 224 Z" fill="currentColor"/>
+            <path d="M142 222 C156 210, 170 212, 180 220 C190 212, 204 210, 218 222 C202 225, 190 224, 180 221 C170 224, 158 225, 142 222 Z" fill="currentColor"/>
+            <line x1="88" y1="88" x2="272" y2="272" stroke="currentColor" stroke-width="10" stroke-linecap="round"/>
+            <line x1="272" y1="88" x2="88" y2="272" stroke="currentColor" stroke-width="10" stroke-linecap="round"/>
+            <path d="M84 92 L126 134 L138 122 L96 80 Z" fill="currentColor"/>
+            <path d="M276 92 L234 134 L222 122 L264 80 Z" fill="currentColor"/>
+            <rect x="76" y="140" width="208" height="80" rx="12" fill="#090a0c" stroke="currentColor" stroke-width="9"/>
+            <text x="180" y="199" text-anchor="middle" fill="currentColor" font-family="Slab, Georgia, serif" font-weight="900" font-size="58" letter-spacing="4">HV</text>
+          </svg>
+        </div>
+        <div>
+          <h1 id="headerShopName" class="font-display text-lg sm:text-xl font-extrabold tracking-wider text-slate-100 uppercase">
+            HV BARBEARIA
+          </h1>
+          <p id="headerSubtitle" class="text-xs text-slate-400">
+            Cortes Masculinos • Barba • Estilo &amp; Precisão
+          </p>
+        </div>
+      </div>
+
+      <!-- Navegação entre telas -->
+      <nav class="flex items-center gap-1.5 sm:gap-2 bg-slate-950/70 p-1 rounded-xl border border-slate-300/15" aria-label="Navegação principal">
+        <button type="button" data-tab="agendar" onclick="switchTab('agendar')" class="tab-btn active px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+          <i class="fa-solid fa-calendar-plus"></i>
+          <span>Agendar</span>
+        </button>
+        <button type="button" data-tab="meus-horarios" onclick="switchTab('meus-horarios')" class="tab-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+          <span>Meus Horários</span>
+        </button>
+        <button type="button" data-tab="admin" onclick="switchTab('admin')" class="admin-only-tab tab-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+          <i class="fa-solid fa-sliders"></i>
+          <span>Agenda</span>
+        </button>
+        <button type="button" data-tab="configuracoes" onclick="switchTab('configuracoes')" class="admin-only-tab tab-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+          <i class="fa-solid fa-gear"></i>
+          <span>Configurações</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== ABA 1: AGENDAR ==================== -->
+    <section id="view-agendar" class="space-y-6">
+      <!-- Banner Hero estilo vitrine jateada -->
+      <div class="frosted-card rounded-2xl p-5 sm:p-7 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div class="flex items-start sm:items-center gap-5 max-w-2xl">
+          <div class="hidden sm:flex w-20 h-20 rounded-2xl bg-slate-950/85 border border-slate-300/20 items-center justify-center shrink-0">
+            <svg viewBox="0 0 360 360" class="w-16 h-16 text-slate-100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M58 140 A132 132 0 0 1 302 140" stroke="currentColor" stroke-width="11" stroke-linecap="round"/>
+              <path d="M58 220 A132 132 0 0 0 302 220" stroke="currentColor" stroke-width="11" stroke-linecap="round"/>
+              <path d="M126 112 C122 76, 158 52, 196 58 C226 62, 245 84, 240 112 C215 96, 182 94, 154 114 C144 106, 134 108, 126 112 Z" fill="currentColor"/>
+              <path d="M124 224 C132 264, 156 286, 180 288 C204 286, 228 264, 236 224 C216 232, 198 232, 180 225 C162 232, 144 232, 124 224 Z" fill="currentColor"/>
+              <path d="M142 222 C156 210, 170 212, 180 220 C190 212, 204 210, 218 222 C202 225, 190 224, 180 221 C170 224, 158 225, 142 222 Z" fill="currentColor"/>
+              <line x1="88" y1="88" x2="272" y2="272" stroke="currentColor" stroke-width="9" stroke-linecap="round"/>
+              <line x1="272" y1="88" x2="88" y2="272" stroke="currentColor" stroke-width="9" stroke-linecap="round"/>
+              <path d="M84 92 L126 134 L138 122 L96 80 Z" fill="currentColor"/>
+              <path d="M276 92 L234 134 L222 122 L264 80 Z" fill="currentColor"/>
+              <rect x="76" y="140" width="208" height="80" rx="12" fill="#090a0c" stroke="currentColor" stroke-width="9"/>
+              <text x="180" y="199" text-anchor="middle" fill="currentColor" font-family="Slab, Georgia, serif" font-weight="900" font-size="58" letter-spacing="4">HV</text>
+            </svg>
+          </div>
+          <div class="space-y-2">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-slate-200/10 text-slate-200 border border-slate-300/20">
+              <i class="fa-solid fa-bolt text-slate-200"></i> AGENDA ONLINE EM TEMPO REAL
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white leading-tight">
+              Marque seu horário sem fila na <span id="heroShopName" class="text-slate-200 underline decoration-slate-400/50 underline-offset-4">HV BARBEARIA</span>
+            </h2>
+            <p class="text-slate-300/85 text-sm sm:text-base">
+              Escolha o serviço masculino, o barbeiro de sua preferência, o dia e o horário disponível. Confirmação imediata com comprovante para WhatsApp.
+            </p>
+          </div>
+        </div>
+        <div class="flex flex-col gap-2 text-xs sm:text-sm text-slate-300 bg-slate-950/65 p-4 rounded-xl border border-slate-300/15 shrink-0">
+          <div class="flex items-center gap-2.5">
+            <i class="fa-solid fa-clock text-slate-200 w-4"></i>
+            <span id="heroHoursText">Seg a Sáb • 09:00 às 20:00</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <i class="fa-solid fa-location-dot text-slate-200 w-4"></i>
+            <span id="heroAddressText">Av. Principal, 450 — Centro</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <i class="fa-brands fa-whatsapp text-slate-200 w-4"></i>
+            <span id="heroPhoneText">(62) 99999-0000</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grade Principal: Passos (esq) + Resumo Fixo (dir) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Coluna Esquerda: Passos 1 a 4 -->
+        <div class="lg:col-span-8 space-y-6">
+
+          <!-- Passo 1: Serviços -->
+          <div class="frosted-card rounded-2xl p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-full bg-slate-100 text-slate-950 font-extrabold text-sm flex items-center justify-center">1</span>
+                <div>
+                  <h3 class="text-lg font-bold text-white">Escolha os Serviços</h3>
+                  <p class="text-xs text-slate-400">Você pode selecionar um ou mais serviços</p>
+                </div>
+              </div>
+              <span id="selectedServicesCount" class="text-xs font-semibold px-2.5 py-1 rounded-md bg-slate-800 text-slate-200 border border-slate-600/40">
+                0 selecionados
+              </span>
+            </div>
+
+            <div id="servicesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <!-- Preenchido via JS -->
+            </div>
+          </div>
+
+          <!-- Passo 2: Barbeiro -->
+          <div class="frosted-card rounded-2xl p-5 sm:p-6">
+            <div class="flex items-center gap-3 mb-4">
+              <span class="w-8 h-8 rounded-full bg-slate-100 text-slate-950 font-extrabold text-sm flex items-center justify-center">2</span>
+              <div>
+                <h3 class="text-lg font-bold text-white">Escolha o Profissional</h3>
+                <p class="text-xs text-slate-400">Selecione o barbeiro para o atendimento</p>
+              </div>
+            </div>
+
+            <div id="barbersGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <!-- Preenchido via JS -->
+            </div>
+          </div>
+
+          <!-- Passo 3: Data e Horário -->
+          <div class="frosted-card rounded-2xl p-5 sm:p-6 space-y-5">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-full bg-slate-100 text-slate-950 font-extrabold text-sm flex items-center justify-center">3</span>
+              <div>
+                <h3 class="text-lg font-bold text-white">Data e Horário</h3>
+                <p class="text-xs text-slate-400">Horários ocupados ficam bloqueados automaticamente</p>
+              </div>
+            </div>
+
+            <!-- Carrossel de Datas -->
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">Selecione o dia</label>
+              <div id="datesCarousel" class="flex gap-2.5 overflow-x-auto pb-2 custom-scroll">
+                <!-- Preenchido via JS -->
+              </div>
+            </div>
+
+            <!-- Grade de Horários -->
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Horários disponíveis</label>
+                <div class="flex items-center gap-4 text-xs text-slate-400">
+                  <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-200 inline-block"></span> Selecionado</span>
+                  <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-800 border border-slate-600 inline-block"></span> Livre</span>
+                  <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-900/50 border border-slate-800 inline-block"></span> Ocupado</span>
+                </div>
+              </div>
+              <div id="timeSlotsGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
+                <!-- Preenchido via JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Passo 4: Dados do Cliente -->
+          <div class="frosted-card rounded-2xl p-5 sm:p-6">
+            <div class="flex items-center gap-3 mb-4">
+              <span class="w-8 h-8 rounded-full bg-slate-100 text-slate-950 font-extrabold text-sm flex items-center justify-center">4</span>
+              <div>
+                <h3 class="text-lg font-bold text-white">Seus Dados</h3>
+                <p class="text-xs text-slate-400">Para confirmação e consulta rápida do agendamento</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="clientName" class="block text-xs font-semibold text-slate-300 mb-1.5">Nome completo *</label>
+                <input id="clientName" type="text" placeholder="Ex: Lucas Almeida" class="frosted-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+              </div>
+              <div>
+                <label for="clientPhone" class="block text-xs font-semibold text-slate-300 mb-1.5">WhatsApp com DDD *</label>
+                <input id="clientPhone" type="tel" placeholder="(62) 99888-7766" class="frosted-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+              </div>
+              <div class="sm:col-span-2">
+                <label for="clientNotes" class="block text-xs font-semibold text-slate-300 mb-1.5">Observações do corte (opcional)</label>
+                <input id="clientNotes" type="text" placeholder="Ex: Degradê navalhado na zero, deixar topo na tesoura..." class="frosted-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coluna Direita: Resumo do Agendamento -->
+        <aside class="lg:col-span-4 lg:sticky lg:top-24">
+          <div class="frosted-card rounded-2xl p-5 sm:p-6 space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-300/15 pb-3.5">
+              <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-receipt text-slate-200"></i>
+                Resumo da Reserva
+              </h3>
+              <span class="text-xs text-slate-400 font-medium" id="summaryShopBadge">HV BARBEARIA</span>
+            </div>
+
+            <div class="space-y-3 text-sm">
+              <div>
+                <span class="text-xs uppercase tracking-wider text-slate-400 block mb-1">Serviços</span>
+                <div id="summaryServices" class="text-slate-300 font-medium">Nenhum serviço selecionado</div>
+              </div>
+
+              <div class="flex justify-between items-center pt-2 border-t border-slate-800/80">
+                <span class="text-slate-400">Profissional</span>
+                <span id="summaryBarber" class="font-semibold text-slate-100">—</span>
+              </div>
+
+              <div class="flex justify-between items-center">
+                <span class="text-slate-400">Data</span>
+                <span id="summaryDate" class="font-semibold text-slate-100">—</span>
+              </div>
+
+              <div class="flex justify-between items-center">
+                <span class="text-slate-400">Horário</span>
+                <span id="summaryTime" class="font-semibold text-slate-100">—</span>
+              </div>
+
+              <div class="flex justify-between items-center">
+                <span class="text-slate-400">Duração estimada</span>
+                <span id="summaryDuration" class="font-semibold text-slate-200">0 min</span>
+              </div>
+
+              <div class="flex justify-between items-center pt-3 border-t border-slate-300/20 text-base">
+                <span class="font-bold text-white">Total</span>
+                <span id="summaryTotal" class="font-extrabold text-xl text-white">R$ 0,00</span>
+              </div>
+            </div>
+
+            <div id="bookingError" class="hidden text-xs text-rose-300 bg-rose-950/50 border border-rose-500/30 rounded-xl p-3"></div>
+
+            <button id="btnConfirmBooking" type="button" onclick="confirmBooking()" disabled class="frost-btn-primary w-full py-3.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2">
+              <i class="fa-solid fa-check-circle"></i>
+              <span>Confirmar Agendamento</span>
+            </button>
+
+            <p class="text-[11px] text-slate-400 text-center leading-relaxed">
+              Pagamento realizado diretamente na barbearia após o atendimento.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== ABA 2: MEUS HORÁRIOS ==================== -->
+    <section id="view-meus-horarios" class="hidden space-y-6">
+      <div class="frosted-card rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white">Meus Horários</h2>
+            <p class="text-sm text-slate-400">Consulte seus agendamentos confirmados ou cancele caso precise remarcar.</p>
+          </div>
+          <div class="flex gap-2 w-full sm:w-auto">
+            <input id="searchPhoneInput" type="tel" placeholder="Filtrar por WhatsApp ou nome..." class="frosted-input rounded-xl px-3.5 py-2 text-sm w-full sm:w-64" oninput="renderClientAppointments()" />
+          </div>
+        </div>
+
+        <div id="clientAppointmentsList" class="space-y-3.5">
+          <!-- Preenchido via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ABA 3: AGENDA (GESTÃO DA BARBEARIA) ==================== -->
+    <section id="view-admin" class="hidden space-y-6">
+      <!-- Cards de Métricas -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="frosted-card rounded-2xl p-4">
+          <span class="text-xs text-slate-400 uppercase tracking-wider">Agendamentos (Data)</span>
+          <div id="metricTotalCount" class="text-2xl font-extrabold text-white mt-1">0</div>
+        </div>
+        <div class="frosted-card rounded-2xl p-4">
+          <span class="text-xs text-slate-400 uppercase tracking-wider">Confirmados</span>
+          <div id="metricConfirmedCount" class="text-2xl font-extrabold text-slate-100 mt-1">0</div>
+        </div>
+        <div class="frosted-card rounded-2xl p-4">
+          <span class="text-xs text-slate-400 uppercase tracking-wider">Concluídos</span>
+          <div id="metricDoneCount" class="text-2xl font-extrabold text-emerald-300 mt-1">0</div>
+        </div>
+        <div class="frosted-card rounded-2xl p-4">
+          <span class="text-xs text-slate-400 uppercase tracking-wider">Faturamento Previsto</span>
+          <div id="metricRevenue" class="text-2xl font-extrabold text-white mt-1">R$ 0,00</div>
+        </div>
+      </div>
+
+      <!-- Filtros e Lista da Agenda -->
+      <div class="frosted-card rounded-2xl p-5 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-300/15 pb-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-white">Painel da Agenda — <span id="adminShopName">HV BARBEARIA</span></h2>
+            <p class="text-xs text-slate-400">Acompanhe clientes, marque atendimentos concluídos ou libere horários</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="adminDateFilter" type="date" onchange="renderAdminAgenda()" class="frosted-input rounded-xl px-3 py-2 text-xs sm:text-sm" />
+            <select id="adminBarberFilter" onchange="renderAdminAgenda()" class="frosted-input rounded-xl px-3 py-2 text-xs sm:text-sm">
+              <option value="all">Todos os barbeiros</option>
+            </select>
+            <button type="button" onclick="exportAppointmentsJson()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600/40 flex items-center gap-1.5">
+              <i class="fa-solid fa-download"></i> Exportar JSON
+            </button>
+          </div>
+        </div>
+
+        <div id="adminAppointmentsList" class="space-y-3">
+          <!-- Preenchido via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ABA 4: CONFIGURAÇÕES ==================== -->
+    <section id="view-configuracoes" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-extrabold text-white">Configurações da Barbearia</h2>
+          <p class="text-sm text-slate-400">Edite preços, serviços, barbeiros, dados da loja e gere o link de marcação para clientes.</p>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button type="button" onclick="resetDefaultSettings()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700">
+            Restaurar Padrão
+          </button>
+          <button type="button" onclick="saveAllConfigs()" class="frost-btn-primary px-5 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-2">
+            <i class="fa-solid fa-floppy-disk"></i>
+            <span>Salvar Configurações</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="configFeedback" class="hidden rounded-xl p-3.5 text-sm font-medium bg-emerald-950/70 text-emerald-200 border border-emerald-500/30"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Link Exclusivo para Clientes (?cliente=1) -->
+        <div class="lg:col-span-5 frosted-card rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-950 flex items-center justify-center font-bold">
+              <i class="fa-solid fa-link"></i>
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-white">Link Exclusivo para Clientes</h3>
+              <p class="text-xs text-slate-400">Oculta as abas Agenda e Configurações para o cliente</p>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">URL de agendamento do cliente</label>
+            <div class="flex gap-2">
+              <input id="clientShareLinkInput" type="text" readonly class="frosted-input w-full rounded-xl px-3 py-2 text-xs text-slate-200" />
+              <button type="button" onclick="copyClientLink()" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-950 font-bold text-xs shrink-0 hover:bg-white">
+                <i class="fa-regular fa-copy"></i> Copiar
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="shareClientLinkWhatsApp()" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600/40 text-xs font-bold flex items-center justify-center gap-1.5">
+              <i class="fa-brands fa-whatsapp"></i> Enviar no WhatsApp
+            </button>
+            <button type="button" onclick="togglePreviewClientMode()" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600/40 text-xs font-bold flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-eye"></i> Testar Visão Cliente
+            </button>
+          </div>
+
+          <!-- QR Code -->
+          <div class="pt-3 border-t border-slate-300/15 flex flex-col items-center text-center space-y-2">
+            <span class="text-xs font-semibold text-slate-300">QR Code para balcão ou cartão da barbearia</span>
+            <div class="p-3 bg-white rounded-xl inline-block">
+              <img id="clientQrImage" alt="QR Code Agendamento" class="w-36 h-36 object-contain" />
+            </div>
+            <p class="text-[11px] text-slate-400 leading-relaxed">
+              Ao publicar o arquivo HTML em hospedagem gratuita (GitHub Pages, Netlify ou Vercel), o link com <code class="text-slate-200">?cliente=1</code> abre direto a tela de marcação para seus clientes.
+            </p>
+          </div>
+        </div>
+
+        <!-- Dados da Barbearia e Horários -->
+        <div class="lg:col-span-7 frosted-card rounded-2xl p-5 sm:p-6 space-y-4">
+          <h3 class="text-base font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-store text-slate-300"></i>
+            Identidade e Funcionamento
+          </h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="cfgShopName" class="block text-xs font-semibold text-slate-300 mb-1">Nome da Barbearia</label>
+              <input id="cfgShopName" type="text" class="frosted-input w-full rounded-xl px-3.5 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="cfgPhone" class="block text-xs font-semibold text-slate-300 mb-1">WhatsApp da Barbearia</label>
+              <input id="cfgPhone" type="text" class="frosted-input w-full rounded-xl px-3.5 py-2 text-sm" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="cfgSubtitle" class="block text-xs font-semibold text-slate-300 mb-1">Subtítulo / Slogan</label>
+              <input id="cfgSubtitle" type="text" class="frosted-input w-full rounded-xl px-3.5 py-2 text-sm" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="cfgAddress" class="block text-xs font-semibold text-slate-300 mb-1">Endereço</label>
+              <input id="cfgAddress" type="text" class="frosted-input w-full rounded-xl px-3.5 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="cfgStartHour" class="block text-xs font-semibold text-slate-300 mb-1">Abertura (hora)</label>
+              <input id="cfgStartHour" type="number" min="5" max="14" class="frosted-input w-full rounded-xl px-3.5 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="cfgEndHour" class="block text-xs font-semibold text-slate-300 mb-1">Fechamento (hora)</label>
+              <input id="cfgEndHour" type="number" min="15" max="23" class="frosted-input w-full rounded-xl px-3.5 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="cfgInterval" class="block text-xs font-semibold text-slate-300 mb-1">Intervalo entre horários (min)</label>
+              <select id="cfgInterval" class="frosted-input w-full rounded-xl px-3.5 py-2 text-sm">
+                <option value="30">30 minutos</option>
+                <option value="45">45 minutos</option>
+                <option value="60">60 minutos</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Serviços e Preços -->
+        <div class="lg:col-span-7 frosted-card rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-scissors text-slate-300"></i>
+                Serviços e Preços (R$)
+              </h3>
+              <p class="text-xs text-slate-400">Altere valores, durações ou adicione novos cortes e combos</p>
+            </div>
+            <button type="button" onclick="addNewServiceConfig()" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-950 font-bold text-xs hover:bg-white">
+              <i class="fa-solid fa-plus"></i> Novo Serviço
+            </button>
+          </div>
+
+          <div id="cfgServicesList" class="space-y-3">
+            <!-- Preenchido via JS -->
+          </div>
+        </div>
+
+        <!-- Equipe de Barbeiros -->
+        <div class="lg:col-span-5 frosted-card rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-user-tie text-slate-300"></i>
+                Equipe de Barbeiros
+              </h3>
+              <p class="text-xs text-slate-400">Profissionais exibidos na etapa 2</p>
+            </div>
+            <button type="button" onclick="addNewBarberConfig()" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-950 font-bold text-xs hover:bg-white">
+              <i class="fa-solid fa-plus"></i> Barbeiro
+            </button>
+          </div>
+
+          <div id="cfgBarbersList" class="space-y-3">
+            <!-- Preenchido via JS -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal de Confirmação com Comprovante WhatsApp -->
+  <div id="successModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="frosted-card rounded-2xl max-w-md w-full p-6 space-y-5 border border-slate-300/30">
+      <div class="text-center space-y-2">
+        <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-950 flex items-center justify-center text-2xl mx-auto shadow-lg">
+          <i class="fa-solid fa-check"></i>
+        </div>
+        <h3 class="text-xl font-extrabold text-white">Horário Agendado!</h3>
+        <p id="modalBookingCode" class="text-xs font-mono uppercase tracking-widest text-slate-300 bg-slate-900/90 inline-block px-3 py-1 rounded-full border border-slate-700"></p>
+      </div>
+
+      <div id="modalBookingSummary" class="bg-slate-950/75 rounded-xl p-4 text-xs sm:text-sm space-y-2 border border-slate-800 text-slate-200">
+        <!-- Preenchido via JS -->
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <a id="modalWhatsAppLink" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+          <i class="fa-brands fa-whatsapp text-base"></i>
+          <span>Enviar no WhatsApp</span>
+        </a>
+        <button type="button" onclick="closeSuccessModal()" class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold text-xs sm:text-sm border border-slate-600/40">
+          Fechar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rodapé -->
+  <footer class="relative z-10 border-t border-slate-300/10 mt-12 py-6 px-4 text-center text-xs text-slate-400">
+    <p><strong id="footerShopName" class="text-slate-200">HV BARBEARIA</strong> — Sistema de Agendamento Online para Cortes Masculinos.</p>
+  </footer>
+
+  <script>
+    const STORAGE_KEYS = {
+      CONFIG: 'hv_barbearia_config_v1',
+      APPOINTMENTS: 'hv_barbearia_appointments_v1'
+    };
+
+    const DEFAULT_CONFIG = {
+      shopName: 'HV BARBEARIA',
+      subtitle: 'Cortes Masculinos • Barba • Estilo & Precisão',
+      phone: '(62) 99999-0000',
+      address: 'Av. Principal, 450 — Centro',
+      startHour: 9,
+      endHour: 20,
+      intervalMinutes: 30,
+      services: [
+        { id: 'corte-tradicional', name: 'Corte Masculino Tradicional', duration: 35, price: 35.00, desc: 'Corte clássico na máquina e tesoura com finalização.' },
+        { id: 'fade-degrade', name: 'Degradê / Fade Navalhado', duration: 45, price: 42.00, desc: 'Transição limpa e alinhamento detalhado do pezinho.' },
+        { id: 'barba-terapia', name: 'Barba & Toalha Quente', duration: 30, price: 30.00, desc: 'Modelagem com navalha, vapor e óleo hidratante.' },
+        { id: 'combo-completo', name: 'Combo Corte + Barba', duration: 65, price: 65.00, desc: 'Pacote completo com desconto especial.' }
+      ],
+      barbers: [
+        { id: 'hv', name: 'HV', role: 'Master Barber • Fade & Clássico', initials: 'HV' },
+        { id: 'rafael', name: 'Rafael', role: 'Especialista em Degradê', initials: 'RF' },
+        { id: 'igor', name: 'Igor', role: 'Corte Social & Barba', initials: 'IG' }
+      ]
+    };
+
+    function getSeedAppointments() {
+      const todayStr = formatDateISO(new Date());
+      return [
+        {
+          code: 'AG-4812',
+          date: todayStr,
+          time: '10:00',
+          barberId: 'hv',
+          barberName: 'HV',
+          services: [{ name: 'Degradê / Fade Navalhado', duration: 45, price: 42.00 }],
+          totalDuration: 45,
+          totalPrice: 42.00,
+          clientName: 'Marcos Vinícius',
+          clientPhone: '(62) 99123-4567',
+          notes: 'Degradê alto',
+          status: 'confirmed'
+        },
+        {
+          code: 'AG-4819',
+          date: todayStr,
+          time: '14:00',
+          barberId: 'rafael',
+          barberName: 'Rafael',
+          services: [{ name: 'Combo Corte + Barba', duration: 65, price: 65.00 }],
+          totalDuration: 65,
+          totalPrice: 65.00,
+          clientName: 'Diego Rocha',
+          clientPhone: '(62) 99555-8899',
+          notes: '',
+          status: 'confirmed'
+        }
+      ];
+    }
+
+    let config = loadConfig();
+    let appointments = loadAppointments();
+    let selectedServiceIds = new Set([config.services[0]?.id].filter(Boolean));
+    let selectedBarberId = config.barbers[0]?.id || '';
+    let selectedDateISO = getFirstAvailableDateISO();
+    let selectedTime = '';
+    let lastCreatedBooking = null;
+    let previewClientOverride = false;
+
+    function loadConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.CONFIG);
+        if (!raw) return structuredClone(DEFAULT_CONFIG);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_CONFIG),
+          ...parsed,
+          services: Array.isArray(parsed.services) && parsed.services.length ? parsed.services : structuredClone(DEFAULT_CONFIG.services),
+          barbers: Array.isArray(parsed.barbers) && parsed.barbers.length ? parsed.barbers : structuredClone(DEFAULT_CONFIG.barbers)
+        };
+      } catch (e) {
+        return structuredClone(DEFAULT_CONFIG);
+      }
+    }
+
+    function saveConfigStorage() {
+      localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(config));
+    }
+
+    function loadAppointments() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.APPOINTMENTS);
+        if (!raw) {
+          const seed = getSeedAppointments();
+          localStorage.setItem(STORAGE_KEYS.APPOINTMENTS, JSON.stringify(seed));
+          return seed;
+        }
+        return JSON.parse(raw);
+      } catch (e) {
+        return getSeedAppointments();
+      }
+    }
+
+    function saveAppointmentsStorage() {
+      localStorage.setItem(STORAGE_KEYS.APPOINTMENTS, JSON.stringify(appointments));
+    }
+
+    function formatCurrency(value) {
+      return Number(value || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function formatDateISO(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDateBR(isoStr) {
+      if (!isoStr) return '—';
+      const [y, m, d] = isoStr.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function getFirstAvailableDateISO() {
+      const d = new Date();
+      for (let i = 0; i < 14; i++) {
+        const candidate = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i);
+        if (candidate.getDay() !== 0) {
+          return formatDateISO(candidate);
+        }
+      }
+      return formatDateISO(d);
+    }
+
+    function isClientExclusiveMode() {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('cliente') === '1' || previewClientOverride;
+    }
+
+    function applyClientModeVisibility() {
+      const exclusive = isClientExclusiveMode();
+      document.getElementById('clientModeBanner').classList.toggle('hidden', !exclusive);
+      document.querySelectorAll('.admin-only-tab').forEach(el => {
+        el.classList.toggle('hidden', exclusive);
+      });
+      if (exclusive) {
+        const activeTab = document.querySelector('.tab-btn.active')?.dataset.tab;
+        if (activeTab === 'admin' || activeTab === 'configuracoes') {
+          switchTab('agendar');
+        }
+      }
+    }
+
+    function switchTab(tabName) {
+      if (isClientExclusiveMode() && (tabName === 'admin' || tabName === 'configuracoes')) {
+        tabName = 'agendar';
+      }
+
+      const views = ['agendar', 'meus-horarios', 'admin', 'configuracoes'];
+      views.forEach(v => {
+        const viewEl = document.getElementById(`view-${v}`);
+        if (viewEl) viewEl.classList.toggle('hidden', v !== tabName);
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+
+      if (tabName === 'meus-horarios') renderClientAppointments();
+      if (tabName === 'admin') {
+        populateAdminFilters();
+        renderAdminAgenda();
+      }
+      if (tabName === 'configuracoes') renderConfigForm();
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function syncBranding() {
+      const shop = config.shopName || 'HV BARBEARIA';
+      document.title = `${shop} — Agendamento Online`;
+      document.getElementById('headerShopName').textContent = shop;
+      document.getElementById('headerSubtitle').textContent = config.subtitle || 'Cortes Masculinos';
+      document.getElementById('heroShopName').textContent = shop;
+      document.getElementById('clientBannerShopName').textContent = shop;
+      document.getElementById('summaryShopBadge').textContent = shop;
+      document.getElementById('footerShopName').textContent = shop;
+      const adminShopEl = document.getElementById('adminShopName');
+      if (adminShopEl) adminShopEl.textContent = shop;
+
+      const pad = n => String(n).padStart(2, '0');
+      document.getElementById('heroHoursText').textContent = `Seg a Sáb • ${pad(config.startHour)}:00 às ${pad(config.endHour)}:00`;
+      document.getElementById('heroAddressText').textContent = config.address || '';
+      document.getElementById('heroPhoneText').textContent = config.phone || '';
+    }
+
+    function renderServices() {
+      const grid = document.getElementById('servicesGrid');
+      grid.innerHTML = config.services.map(srv => {
+        const isSelected = selectedServiceIds.has(srv.id);
+        return `
+          <button type="button" onclick="toggleService('${srv.id}')" class="service-card ${isSelected ? 'selected' : ''} text-left p-4 rounded-xl bg-slate-950/60 border border-slate-300/15 hover:border-slate-300/40 transition flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h4 class="font-bold text-white text-sm sm:text-base">${escapeHtml(srv.name)}</h4>
+                <p class="text-xs text-slate-400 mt-1 line-clamp-2">${escapeHtml(srv.desc || '')}</p>
+              </div>
+              <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs shrink-0 ${isSelected ? 'bg-slate-100 text-slate-950 font-extrabold' : 'bg-slate-800 text-slate-400 border border-slate-700'}">
+                ${isSelected ? '<i class="fa-solid fa-check"></i>' : '<i class="fa-solid fa-plus"></i>'}
+              </span>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 text-xs">
+              <span class="text-slate-400"><i class="fa-regular fa-clock mr-1"></i>${srv.duration} min</span>
+              <span class="font-extrabold text-sm text-white">${formatCurrency(srv.price)}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('selectedServicesCount').textContent =
+        `${selectedServiceIds.size} ${selectedServiceIds.size === 1 ? 'selecionado' : 'selecionados'}`;
+    }
+
+    function toggleService(serviceId) {
+      if (selectedServiceIds.has(serviceId)) {
+        selectedServiceIds.delete(serviceId);
+      } else {
+        selectedServiceIds.add(serviceId);
+      }
+      renderServices();
+      updateSummary();
+    }
+
+    function renderBarbers() {
+      const grid = document.getElementById('barbersGrid');
+      if (!config.barbers.some(b => b.id === selectedBarberId)) {
+        selectedBarberId = config.barbers[0]?.id || '';
+      }
+
+      grid.innerHTML = config.barbers.map(barb => {
+        const isSelected = barb.id === selectedBarberId;
+        return `
+          <button type="button" onclick="selectBarber('${barb.id}')" class="barber-card ${isSelected ? 'selected' : ''} text-left p-4 rounded-xl bg-slate-950/60 border border-slate-300/15 hover:border-slate-300/40 transition flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl ${isSelected ? 'bg-slate-100 text-slate-950' : 'bg-slate-800 text-slate-200 border border-slate-700'} font-extrabold text-sm flex items-center justify-center shrink-0">
+              ${escapeHtml(barb.initials || barb.name.slice(0, 2).toUpperCase())}
+            </div>
+            <div class="min-w-0">
+              <div class="font-bold text-white text-sm truncate">${escapeHtml(barb.name)}</div>
+              <div class="text-xs text-slate-400 truncate">${escapeHtml(barb.role || 'Barbeiro')}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectBarber(barberId) {
+      selectedBarberId = barberId;
+      selectedTime = '';
+      renderBarbers();
+      renderTimeSlots();
+      updateSummary();
+    }
+
+    function renderDatesCarousel() {
+      const container = document.getElementById('datesCarousel');
+      const weekNames = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
+      const monthNames = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+      const today = new Date();
+      let html = '';
+
+      for (let i = 0; i < 14; i++) {
+        const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
+        if (d.getDay() === 0) continue; // Domingo fechado
+        const iso = formatDateISO(d);
+        const isSelected = iso === selectedDateISO;
+        html += `
+          <button type="button" onclick="selectDate('${iso}')" class="date-pill ${isSelected ? 'selected' : ''} shrink-0 w-20 py-2.5 px-2 rounded-xl bg-slate-950/60 border border-slate-300/15 hover:border-slate-300/40 transition flex flex-col items-center">
+            <span class="text-[10px] font-bold tracking-wider ${isSelected ? 'text-white' : 'text-slate-400'}">${weekNames[d.getDay()]}</span>
+            <span class="text-lg font-extrabold text-white my-0.5">${String(d.getDate()).padStart(2, '0')}</span>
+            <span class="text-[10px] font-semibold text-slate-400">${monthNames[d.getMonth()]}</span>
+          </button>
+        `;
+      }
+      container.innerHTML = html;
+    }
+
+    function selectDate(isoDate) {
+      selectedDateISO = isoDate;
+      selectedTime = '';
+      renderDatesCarousel();
+      renderTimeSlots();
+      updateSummary();
+    }
+
+    function generateTimeSlots() {
+      const slots = [];
+      const startMin = Number(config.startHour || 9) * 60;
+      const endMin = Number(config.endHour || 20) * 60;
+      const step = Number(config.intervalMinutes || 30);
+
+      for (let m = startMin; m < endMin; m += step) {
+        const hh = String(Math.floor(m / 60)).padStart(2, '0');
+        const mm = String(m % 60).padStart(2, '0');
+        slots.push(`${hh}:${mm}`);
+      }
+      return slots;
+    }
+
+    function isSlotBooked(isoDate, barberId, slotTime) {
+      return appointments.some(app =>
+        app.status !== 'cancelled' &&
+        app.date === isoDate &&
+        app.barberId === barberId &&
+        app.time === slotTime
+      );
+    }
+
+    function isSlotPastToday(isoDate, slotTime) {
+      const now = new Date();
+      const todayISO = formatDateISO(now);
+      if (isoDate !== todayISO) return false;
+      const [hh, mm] = slotTime.split(':').map(Number);
+      const slotTotal = hh * 60 + mm;
+      const nowTotal = now.getHours() * 60 + now.getMinutes();
+      return slotTotal <= nowTotal;
+    }
+
+    function renderTimeSlots() {
+      const grid = document.getElementById('timeSlotsGrid');
+      const slots = generateTimeSlots();
+
+      grid.innerHTML = slots.map(slot => {
+        const booked = isSlotBooked(selectedDateISO, selectedBarberId, slot);
+        const past = isSlotPastToday(selectedDateISO, slot);
+        const unavailable = booked || past;
+        const isSelected = selectedTime === slot && !unavailable;
+
+        let cls = 'bg-slate-950/65 text-slate-200 border-slate-300/15 hover:border-slate-300/45';
+        if (unavailable) {
+          cls = 'bg-slate-900/40 text-slate-600 border-slate-800/80 line-through cursor-not-allowed';
+        } else if (isSelected) {
+          cls = 'selected bg-slate-100 text-slate-950 font-extrabold border-white';
+        }
+
+        return `
+          <button type="button" ${unavailable ? 'disabled' : `onclick="selectTime('${slot}')"`} class="time-slot py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-semibold transition ${cls}">
+            ${slot}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectTime(slot) {
+      selectedTime = slot;
+      renderTimeSlots();
+      updateSummary();
+    }
+
+    function getSelectedServicesList() {
+      return config.services.filter(s => selectedServiceIds.has(s.id));
+    }
+
+    function updateSummary() {
+      const chosenServices = getSelectedServicesList();
+      const barber = config.barbers.find(b => b.id === selectedBarberId);
+
+      const servicesEl = document.getElementById('summaryServices');
+      if (!chosenServices.length) {
+        servicesEl.innerHTML = '<span class="text-slate-400">Nenhum serviço selecionado</span>';
+      } else {
+        servicesEl.innerHTML = chosenServices.map(s => `
+          <div class="flex justify-between items-center py-0.5">
+            <span class="text-slate-100">${escapeHtml(s.name)}</span>
+            <span class="text-slate-300 font-semibold">${formatCurrency(s.price)}</span>
+          </div>
+        `).join('');
+      }
+
+      const totalDuration = chosenServices.reduce((acc, s) => acc + Number(s.duration || 0), 0);
+      const totalPrice = chosenServices.reduce((acc, s) => acc + Number(s.price || 0), 0);
+
+      document.getElementById('summaryBarber').textContent = barber ? barber.name : '—';
+      document.getElementById('summaryDate').textContent = selectedDateISO ? formatDateBR(selectedDateISO) : '—';
+      document.getElementById('summaryTime').textContent = selectedTime || '—';
+      document.getElementById('summaryDuration').textContent = `${totalDuration} min`;
+      document.getElementById('summaryTotal').textContent = formatCurrency(totalPrice);
+
+      const canConfirm = chosenServices.length > 0 && Boolean(barber) && Boolean(selectedDateISO) && Boolean(selectedTime);
+      document.getElementById('btnConfirmBooking').disabled = !canConfirm;
+    }
+
+    function showBookingError(msg) {
+      const box = document.getElementById('bookingError');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    function clearBookingError() {
+      const box = document.getElementById('bookingError');
+      box.textContent = '';
+      box.classList.add('hidden');
+    }
+
+    function confirmBooking() {
+      clearBookingError();
+      const chosenServices = getSelectedServicesList();
+      const barber = config.barbers.find(b => b.id === selectedBarberId);
+      const clientName = document.getElementById('clientName').value.trim();
+      const clientPhone = document.getElementById('clientPhone').value.trim();
+      const clientNotes = document.getElementById('clientNotes').value.trim();
+
+      if (!chosenServices.length) return showBookingError('Selecione pelo menos um serviço.');
+      if (!barber) return showBookingError('Selecione um barbeiro.');
+      if (!selectedTime) return showBookingError('Escolha um horário disponível.');
+      if (!clientName) return showBookingError('Informe seu nome completo.');
+      if (!clientPhone) return showBookingError('Informe seu WhatsApp com DDD.');
+      if (isSlotBooked(selectedDateISO, barber.id, selectedTime)) {
+        renderTimeSlots();
+        return showBookingError('Esse horário acabou de ser reservado. Escolha outro.');
+      }
+
+      const code = `AG-${Math.floor(1000 + Math.random() * 9000)}`;
+      const totalDuration = chosenServices.reduce((acc, s) => acc + Number(s.duration || 0), 0);
+      const totalPrice = chosenServices.reduce((acc, s) => acc + Number(s.price || 0), 0);
+
+      const booking = {
+        code,
+        date: selectedDateISO,
+        time: selectedTime,
+        barberId: barber.id,
+        barberName: barber.name,
+        services: chosenServices.map(s => ({ name: s.name, duration: s.duration, price: s.price })),
+        totalDuration,
+        totalPrice,
+        clientName,
+        clientPhone,
+        notes: clientNotes,
+        status: 'confirmed'
+      };
+
+      appointments.unshift(booking);
+      saveAppointmentsStorage();
+      lastCreatedBooking = booking;
+
+      selectedTime = '';
+      document.getElementById('clientNotes').value = '';
+      renderTimeSlots();
+      updateSummary();
+      openSuccessModal(booking);
+    }
+
+    function openSuccessModal(booking) {
+      document.getElementById('modalBookingCode').textContent = `CÓDIGO: ${booking.code}`;
+      const servicesText = booking.services.map(s => s.name).join(', ');
+      document.getElementById('modalBookingSummary').innerHTML = `
+        <div><strong>Barbearia:</strong> ${escapeHtml(config.shopName)}</div>
+        <div><strong>Cliente:</strong> ${escapeHtml(booking.clientName)}</div>
+        <div><strong>Barbeiro:</strong> ${escapeHtml(booking.barberName)}</div>
+        <div><strong>Data e Hora:</strong> ${formatDateBR(booking.date)} às ${booking.time}</div>
+        <div><strong>Serviços:</strong> ${escapeHtml(servicesText)}</div>
+        <div class="pt-1 border-t border-slate-800 flex justify-between font-bold text-white">
+          <span>Valor Total:</span>
+          <span>${formatCurrency(booking.totalPrice)}</span>
+        </div>
+      `;
+
+      const cleanShopPhone = (config.phone || '').replace(/\D/g, '');
+      const msgLines = [
+        `*${config.shopName} — Comprovante de Agendamento*`,
+        `Código: *${booking.code}*`,
+        `Cliente: ${booking.clientName}`,
+        `Barbeiro: ${booking.barberName}`,
+        `Data: ${formatDateBR(booking.date)} às ${booking.time}`,
+        `Serviços: ${servicesText}`,
+        `Total: *${formatCurrency(booking.totalPrice)}*`
+      ];
+      const waUrl = `https://wa.me/${cleanShopPhone ? '55' + cleanShopPhone.replace(/^55/, '') : ''}?text=${encodeURIComponent(msgLines.join('
+'))}`;
+      document.getElementById('modalWhatsAppLink').href = waUrl;
+      document.getElementById('successModal').classList.remove('hidden');
+    }
+
+    function closeSuccessModal() {
+      document.getElementById('successModal').classList.add('hidden');
+    }
+
+    function renderClientAppointments() {
+      const container = document.getElementById('clientAppointmentsList');
+      const query = (document.getElementById('searchPhoneInput')?.value || '').trim().toLowerCase();
+
+      const filtered = appointments.filter(app => {
+        if (!query) return true;
+        return (
+          (app.clientPhone || '').toLowerCase().includes(query) ||
+          (app.clientName || '').toLowerCase().includes(query) ||
+          (app.code || '').toLowerCase().includes(query)
+        );
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">Nenhum agendamento encontrado.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(app => {
+        const statusBadge = app.status === 'cancelled'
+          ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-950 text-rose-300 border border-rose-700/40">Cancelado</span>'
+          : app.status === 'completed'
+            ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-950 text-emerald-300 border border-emerald-700/40">Concluído</span>'
+            : '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-100 border border-slate-600/40">Confirmado</span>';
+
+        return `
+          <div class="p-4 rounded-xl bg-slate-950/65 border border-slate-300/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-mono text-xs font-bold text-slate-300">${app.code}</span>
+                ${statusBadge}
+                <span class="text-xs text-slate-400">• ${formatDateBR(app.date)} às <strong class="text-white">${app.time}</strong></span>
+              </div>
+              <div class="font-bold text-white">${escapeHtml(app.clientName)} <span class="text-xs font-normal text-slate-400">(${escapeHtml(app.clientPhone)})</span></div>
+              <div class="text-xs text-slate-300">
+                Barbeiro: <strong>${escapeHtml(app.barberName)}</strong> — ${app.services.map(s => escapeHtml(s.name)).join(', ')} (${formatCurrency(app.totalPrice)})
+              </div>
+            </div>
+            ${app.status === 'confirmed' ? `
+              <button type="button" onclick="cancelAppointment('${app.code}')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-950/70 hover:bg-rose-900 text-rose-200 border border-rose-500/30 shrink-0">
+                Cancelar Horário
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function cancelAppointment(code) {
+      appointments = appointments.map(app => app.code === code ? { ...app, status: 'cancelled' } : app);
+      saveAppointmentsStorage();
+      renderClientAppointments();
+      renderTimeSlots();
+      renderAdminAgenda();
+    }
+
+    function populateAdminFilters() {
+      const dateInput = document.getElementById('adminDateFilter');
+      if (!dateInput.value) {
+        dateInput.value = selectedDateISO || formatDateISO(new Date());
+      }
+      const barberSelect = document.getElementById('adminBarberFilter');
+      const currentVal = barberSelect.value || 'all';
+      barberSelect.innerHTML = `<option value="all">Todos os barbeiros</option>` +
+        config.barbers.map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('');
+      barberSelect.value = currentVal;
+    }
+
+    function renderAdminAgenda() {
+      const dateFilter = document.getElementById('adminDateFilter')?.value || '';
+      const barberFilter = document.getElementById('adminBarberFilter')?.value || 'all';
+
+      const dayApps = appointments.filter(app => {
+        const matchDate = !dateFilter || app.date === dateFilter;
+        const matchBarber = barberFilter === 'all' || app.barberId === barberFilter;
+        return matchDate && matchBarber;
+      });
+
+      const activeApps = dayApps.filter(a => a.status !== 'cancelled');
+      const confirmedCount = dayApps.filter(a => a.status === 'confirmed').length;
+      const doneCount = dayApps.filter(a => a.status === 'completed').length;
+      const revenue = activeApps.reduce((sum, a) => sum + Number(a.totalPrice || 0), 0);
+
+      document.getElementById('metricTotalCount').textContent = dayApps.length;
+      document.getElementById('metricConfirmedCount').textContent = confirmedCount;
+      document.getElementById('metricDoneCount').textContent = doneCount;
+      document.getElementById('metricRevenue').textContent = formatCurrency(revenue);
+
+      const listEl = document.getElementById('adminAppointmentsList');
+      if (!dayApps.length) {
+        listEl.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">Nenhum agendamento para o filtro selecionado.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = dayApps
+        .sort((a, b) => a.time.localeCompare(b.time))
+        .map(app => {
+          const badge = app.status === 'completed'
+            ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-950 text-emerald-300 border border-emerald-700/40">Concluído</span>'
+            : app.status === 'cancelled'
+              ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-950 text-rose-300 border border-rose-700/40">Cancelado</span>'
+              : '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-100 border border-slate-600/40">Confirmado</span>';
+
+          return `
+            <div class="p-4 rounded-xl bg-slate-950/65 border border-slate-300/15 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-sm font-extrabold text-white">${app.time}</span>
+                  <span class="font-mono text-xs text-slate-400">${app.code}</span>
+                  ${badge}
+                  <span class="text-xs text-slate-300">• Barbeiro: <strong>${escapeHtml(app.barberName)}</strong></span>
+                </div>
+                <div class="text-sm font-bold text-white">${escapeHtml(app.clientName)} <span class="text-xs font-normal text-slate-400">${escapeHtml(app.clientPhone)}</span></div>
+                <div class="text-xs text-slate-300">${app.services.map(s => escapeHtml(s.name)).join(', ')} — <strong>${formatCurrency(app.totalPrice)}</strong></div>
+                ${app.notes ? `<div class="text-xs text-slate-400 italic">Obs: ${escapeHtml(app.notes)}</div>` : ''}
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                ${app.status !== 'completed' ? `
+                  <button type="button" onclick="setAppointmentStatus('${app.code}', 'completed')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-500/40">
+                    Concluir
+                  </button>
+                ` : ''}
+                ${app.status !== 'cancelled' ? `
+                  <button type="button" onclick="setAppointmentStatus('${app.code}', 'cancelled')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-500/30">
+                    Cancelar
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+    }
+
+    function setAppointmentStatus(code, status) {
+      appointments = appointments.map(a => a.code === code ? { ...a, status } : a);
+      saveAppointmentsStorage();
+      renderTimeSlots();
+      renderAdminAgenda();
+    }
+
+    function exportAppointmentsJson() {
+      const blob = new Blob([JSON.stringify(appointments, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `agenda-hv-barbearia-${formatDateISO(new Date())}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    /* ==================== CONFIGURAÇÕES ==================== */
+    function buildClientShareUrl() {
+      const base = window.location.href.split('?')[0];
+      if (!base || base.startsWith('blob:')) {
+        return 'https://seu-link.com/hv-barbearia.html?cliente=1';
+      }
+      return `${base}?cliente=1`;
+    }
+
+    function renderConfigForm() {
+      document.getElementById('cfgShopName').value = config.shopName || '';
+      document.getElementById('cfgSubtitle').value = config.subtitle || '';
+      document.getElementById('cfgPhone').value = config.phone || '';
+      document.getElementById('cfgAddress').value = config.address || '';
+      document.getElementById('cfgStartHour').value = config.startHour ?? 9;
+      document.getElementById('cfgEndHour').value = config.endHour ?? 20;
+      document.getElementById('cfgInterval').value = config.intervalMinutes ?? 30;
+
+      const shareUrl = buildClientShareUrl();
+      document.getElementById('clientShareLinkInput').value = shareUrl;
+      document.getElementById('clientQrImage').src =
+        `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(shareUrl)}`;
+
+      renderCfgServicesList();
+      renderCfgBarbersList();
+    }
+
+    function renderCfgServicesList() {
+      const list = document.getElementById('cfgServicesList');
+      list.innerHTML = config.services.map((srv, idx) => `
+        <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-300/15 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+          <div class="sm:col-span-5">
+            <label class="text-[10px] uppercase text-slate-400 block mb-0.5">Serviço</label>
+            <input type="text" data-srv-idx="${idx}" data-field="name" value="${escapeAttr(srv.name)}" class="cfg-srv-input frosted-input w-full rounded-lg px-2.5 py-1.5 text-xs" />
+          </div>
+          <div class="sm:col-span-3">
+            <label class="text-[10px] uppercase text-slate-400 block mb-0.5">Preço (R$)</label>
+            <input type="number" step="0.50" min="0" data-srv-idx="${idx}" data-field="price" value="${srv.price}" class="cfg-srv-input frosted-input w-full rounded-lg px-2.5 py-1.5 text-xs" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="text-[10px] uppercase text-slate-400 block mb-0.5">Min</label>
+            <input type="number" step="5" min="10" data-srv-idx="${idx}" data-field="duration" value="${srv.duration}" class="cfg-srv-input frosted-input w-full rounded-lg px-2.5 py-1.5 text-xs" />
+          </div>
+          <div class="sm:col-span-2 flex justify-end sm:pt-4">
+            <button type="button" onclick="removeServiceConfig(${idx})" class="px-2.5 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900 text-rose-200 border border-rose-500/30 text-xs">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addNewServiceConfig() {
+      syncServiceInputsToMemory();
+      config.services.push({
+        id: `srv-${Date.now()}`,
+        name: 'Novo Serviço Masculino',
+        duration: 30,
+        price: 35.00,
+        desc: 'Atendimento profissional.'
+      });
+      renderCfgServicesList();
+    }
+
+    function removeServiceConfig(idx) {
+      if (config.services.length <= 1) return;
+      syncServiceInputsToMemory();
+      config.services.splice(idx, 1);
+      renderCfgServicesList();
+    }
+
+    function syncServiceInputsToMemory() {
+      document.querySelectorAll('.cfg-srv-input').forEach(inp => {
+        const idx = Number(inp.dataset.srvIdx);
+        const field = inp.dataset.field;
+        if (!config.services[idx]) return;
+        if (field === 'price' || field === 'duration') {
+          config.services[idx][field] = Number(inp.value) || 0;
+        } else {
+          config.services[idx][field] = inp.value;
+        }
+      });
+    }
+
+    function renderCfgBarbersList() {
+      const list = document.getElementById('cfgBarbersList');
+      list.innerHTML = config.barbers.map((b, idx) => `
+        <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-300/15 flex items-center gap-2.5">
+          <input type="text" data-brb-idx="${idx}" data-field="name" value="${escapeAttr(b.name)}" placeholder="Nome" class="cfg-brb-input frosted-input flex-1 rounded-lg px-2.5 py-1.5 text-xs" />
+          <input type="text" data-brb-idx="${idx}" data-field="role" value="${escapeAttr(b.role || '')}" placeholder="Especialidade" class="cfg-brb-input frosted-input flex-1 rounded-lg px-2.5 py-1.5 text-xs" />
+          <button type="button" onclick="removeBarberConfig(${idx})" class="px-2.5 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900 text-rose-200 border border-rose-500/30 text-xs">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function addNewBarberConfig() {
+      syncBarberInputsToMemory();
+      config.barbers.push({
+        id: `brb-${Date.now()}`,
+        name: 'Novo Barbeiro',
+        role: 'Corte & Barba',
+        initials: 'NB'
+      });
+      renderCfgBarbersList();
+    }
+
+    function removeBarberConfig(idx) {
+      if (config.barbers.length <= 1) return;
+      syncBarberInputsToMemory();
+      config.barbers.splice(idx, 1);
+      renderCfgBarbersList();
+    }
+
+    function syncBarberInputsToMemory() {
+      document.querySelectorAll('.cfg-brb-input').forEach(inp => {
+        const idx = Number(inp.dataset.brbIdx);
+        const field = inp.dataset.field;
+        if (!config.barbers[idx]) return;
+        config.barbers[idx][field] = inp.value;
+        if (field === 'name' && inp.value.trim()) {
+          config.barbers[idx].initials = inp.value.trim().slice(0, 2).toUpperCase();
+        }
+      });
+    }
+
+    function saveAllConfigs() {
+      syncServiceInputsToMemory();
+      syncBarberInputsToMemory();
+
+      config.shopName = document.getElementById('cfgShopName').value.trim() || 'HV BARBEARIA';
+      config.subtitle = document.getElementById('cfgSubtitle').value.trim() || 'Cortes Masculinos';
+      config.phone = document.getElementById('cfgPhone').value.trim() || '';
+      config.address = document.getElementById('cfgAddress').value.trim() || '';
+      config.startHour = Number(document.getElementById('cfgStartHour').value) || 9;
+      config.endHour = Number(document.getElementById('cfgEndHour').value) || 20;
+      config.intervalMinutes = Number(document.getElementById('cfgInterval').value) || 30;
+
+      saveConfigStorage();
+      syncBranding();
+      renderServices();
+      renderBarbers();
+      renderTimeSlots();
+      updateSummary();
+
+      const fb = document.getElementById('configFeedback');
+      fb.textContent = 'Configurações salvas com sucesso! Preços, serviços, barbeiros e horários atualizados.';
+      fb.classList.remove('hidden');
+      setTimeout(() => fb.classList.add('hidden'), 3500);
+    }
+
+    function resetDefaultSettings() {
+      config = structuredClone(DEFAULT_CONFIG);
+      saveConfigStorage();
+      selectedServiceIds = new Set([config.services[0].id]);
+      selectedBarberId = config.barbers[0].id;
+      selectedTime = '';
+      syncBranding();
+      renderConfigForm();
+      renderServices();
+      renderBarbers();
+      renderTimeSlots();
+      updateSummary();
+
+      const fb = document.getElementById('configFeedback');
+      fb.textContent = 'Configurações restauradas para o padrão da HV BARBEARIA.';
+      fb.classList.remove('hidden');
+      setTimeout(() => fb.classList.add('hidden'), 3000);
+    }
+
+    function copyClientLink() {
+      const input = document.getElementById('clientShareLinkInput');
+      navigator.clipboard?.writeText(input.value);
+      input.select();
+      const fb = document.getElementById('configFeedback');
+      fb.textContent = 'Link exclusivo para clientes copiado!';
+      fb.classList.remove('hidden');
+      setTimeout(() => fb.classList.add('hidden'), 2500);
+    }
+
+    function shareClientLinkWhatsApp() {
+      const link = document.getElementById('clientShareLinkInput').value;
+      const text = `Agende seu horário na *${config.shopName}* pelo link:
+${link}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    function togglePreviewClientMode() {
+      previewClientOverride = !previewClientOverride;
+      applyClientModeVisibility();
+      switchTab('agendar');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function escapeAttr(str) {
+      return String(str || '').replace(/"/g, '&quot;');
+    }
+
+    // Inicialização
+    syncBranding();
+    applyClientModeVisibility();
+    renderServices();
+    renderBarbers();
+    renderDatesCarousel();
+    renderTimeSlots();
+    updateSummary();
+  </script>
+</body>
+</html>
